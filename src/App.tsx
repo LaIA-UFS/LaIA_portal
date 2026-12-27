@@ -5,6 +5,8 @@ import Header from './components/Header';
 import SkipLink from './components/SkipLink';
 import { members, type MemberGroup } from './data/members';
 import { translate, type Language } from './data/translations';
+import { useNews } from './useNews';
+import { Story, Publication } from './News';
 import ArticlePage from './pages/ArticlePage';
 import BlogPage from './pages/BlogPage';
 import HomePage from './pages/HomePage';
@@ -16,6 +18,7 @@ type Theme = 'light' | 'dark';
 type HeroPointerEvent = ReactMouseEvent<HTMLElement> | ReactPointerEvent<HTMLElement>;
 
 interface Route {
+  article?: string;
   view: ViewId;
   section: string;
 }
@@ -46,6 +49,8 @@ function resolveRoute(hash: string): Route {
 
   if (homeSections.includes(section)) return { view: 'home-view', section };
   if (section === '/blog') return { view: 'blog-view', section: 'blog' };
+  const match = /^\/blog\/([a-f0-9-]{36})$/.exec(section);
+  if (match) return { view: 'article-view', section: 'blog', article: match[1] };
   if (section === '/blog/laia-no-portal-ufs') return { view: 'article-view', section: 'blog' };
   return { view: 'not-found', section: '' };
 }
@@ -149,7 +154,12 @@ export default function App() {
   const [language, setLanguage] = useState<Language>(readLanguage);
   const [theme, setTheme] = useState<Theme>(readTheme);
   const [teamFilter, setTeamFilter] = useState<FilterId>('todos');
-  const [newsIndex, setNewsIndex] = useState(0);
+  const [selected, setNewsIndex] = useState(0);
+  const feed = useNews();
+  const news = feed ?? [];
+  const newsIndex = Math.min(selected, news.length);
+  const currentStory = news.find(item => item.id === navigation.article);
+  const pageTitle = navigation.article ? (currentStory?.title ?? 'Blog da LaIA') + ' — LaIA' : getPageTitle(navigation.view, language);
   const [menuOpen, setMenuOpen] = useState(false);
   const [teamGrid, setTeamGrid] = useState<HTMLElement | null>(null);
 
@@ -241,25 +251,24 @@ export default function App() {
 
     const count = root.querySelector<HTMLOutputElement>('[data-news-count]');
     if (count) {
-      const total = root.querySelectorAll('[data-news-slide]').length;
+      const total = news.length + 1;
       count.textContent = `${String(newsIndex + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
       count.setAttribute('aria-label', `${translate('newsArticle', language) ?? 'Notícia'} ${newsIndex + 1} ${translate('ofWord', language) ?? 'de'} ${total}`);
     }
 
-    const slides = root.querySelectorAll<HTMLElement>('[data-news-slide]');
-    slides.forEach((slide, index) => {
-      const current = index === newsIndex;
-      slide.hidden = !current;
-      slide.setAttribute('aria-hidden', String(!current));
-    });
+    const archive = root.querySelector<HTMLElement>('[data-news-slide]');
+    if (archive) {
+      archive.hidden = newsIndex !== news.length;
+      archive.setAttribute('aria-hidden', String(archive.hidden));
+    }
     const previous = root.querySelector<HTMLButtonElement>('[data-news-prev]');
     const next = root.querySelector<HTMLButtonElement>('[data-news-next]');
     if (previous) previous.disabled = newsIndex === 0;
-    if (next) next.disabled = newsIndex === slides.length - 1;
+    if (next) next.disabled = newsIndex === news.length;
 
     document.documentElement.lang = language === 'en' ? 'en' : 'pt-BR';
-    document.title = getPageTitle(navigation.view, language);
-  }, [language, menuOpen, navigation.view, newsIndex]);
+    document.title = pageTitle;
+  }, [language, menuOpen, navigation.view, navigation.article, newsIndex, feed, news.length, pageTitle]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -310,8 +319,6 @@ export default function App() {
       if (active) link.setAttribute('aria-current', navigation.section === 'blog' ? 'page' : 'location');
       else link.removeAttribute('aria-current');
     });
-
-    document.title = getPageTitle(navigation.view, language);
 
     const target = navigation.view === 'home-view'
       ? document.getElementById(navigation.section)
@@ -378,11 +385,11 @@ export default function App() {
       }
 
       if (target.closest('[data-news-prev]')) {
-        setNewsIndex((index) => Math.max(0, index - 1));
+        setNewsIndex(Math.max(0, newsIndex - 1));
         return;
       }
       if (target.closest('[data-news-next]')) {
-        setNewsIndex((index) => Math.min(document.querySelectorAll('[data-news-slide]').length, index + 1));
+        setNewsIndex(Math.min(news.length, newsIndex + 1));
         return;
       }
 
@@ -418,7 +425,7 @@ export default function App() {
       document.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('dragstart', onDragStart);
     };
-  }, [navigateToCurrentHash]);
+  }, [navigateToCurrentHash, newsIndex, news.length]);
 
   useEffect(() => {
     const root = document;
@@ -472,9 +479,9 @@ export default function App() {
       <SkipLink />
       <Header />
       <main id="conteudo" tabIndex={-1}>
-        <HomePage onHeroPointerMove={updateHeroGlow} onHeroPointerLeave={clearHeroGlow} />
-        <BlogPage />
-        <ArticlePage />
+        <HomePage featured={news[0] && <Story item={news[0]} home en={language === 'en'} />} onHeroPointerMove={updateHeroGlow} onHeroPointerLeave={clearHeroGlow} />
+        <BlogPage>{news[newsIndex] && <Story item={news[newsIndex]} en={language === 'en'} />}</BlogPage>
+        <ArticlePage>{navigation.article ? <Publication key={currentStory?.revision ?? navigation.article} item={currentStory} loading={!feed} en={language === 'en'} /> : null}</ArticlePage>
         <NotFoundPage />
       </main>
       <Footer />
