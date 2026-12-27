@@ -22,6 +22,7 @@ async function renderSite(): Promise<void> {
 
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json([])));
   localStorage.clear();
   window.history.replaceState({}, '', '/');
   delete document.documentElement.dataset.theme;
@@ -210,4 +211,36 @@ describe('site interactions', () => {
     expect(hero.style.getPropertyValue('--cursor-x')).toBe('100px');
     expect(hero.style.getPropertyValue('--cursor-y')).toBe('200px');
   });
+});
+
+it('recebe publicações, mantém o arquivo e atualiza a matéria aberta',async()=>{
+  const item = {id:'12345678-1234-4123-8123-123456789abc',revision:'v1',date:'2026-12-27',
+    title:'Oficina da Liga',summary:'Resumo',credit:'Equipe',alt:'Auditório',byline:'LaIA',
+    category:'Eventos',source:'Liga',sourceUrl:'https://example.org/'};
+  let items = [item];
+  let version = 'v1';
+  vi.stubGlobal('fetch',vi.fn(async (url:string) => {
+    if(url.includes('?version')) return Response.json(version);
+    if(url.includes('?body=')) return Response.json('Primeiro parágrafo\n<script>teste</script>');
+    return Response.json(items);
+  }));
+  await renderSite();
+  expect(document.querySelector('.journal-story-copy h3')?.textContent).toBe(item.title);
+  expect(document.querySelector('[data-news-count]')?.textContent).toBe('01 / 02');
+  await act(async()=>click('[data-news-next]'));
+  expect(document.querySelector<HTMLElement>('[data-news-slide]')?.hidden).toBe(false);
+  await act(async()=>click('[data-news-prev]'));
+  expect(document.querySelector('.blog-feature')?.getAttribute('href')).toBe('#/blog/'+item.id);
+  await act(async()=>{
+    window.location.hash='/blog/'+item.id;
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  });
+  expect(document.querySelector('#article-title')?.textContent).toBe(item.title);
+  expect(document.querySelector('.article-body p')?.textContent).toBe('Primeiro parágrafo');
+  expect(document.querySelector('.article-body script')).toBeNull();
+  items = [];
+  version = 'v2';
+  await act(async()=>{window.dispatchEvent(new Event('focus'));});
+  expect(document.querySelector('#article-title')?.textContent).toBe('Notícia indisponível');
+  expect(document.querySelector('[data-news-count]')?.textContent).toBe('01 / 01');
 });

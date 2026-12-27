@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 
 interface HomePageProps {
+  featured?: React.ReactNode;
   onHeroPointerMove: React.PointerEventHandler<HTMLElement> & React.MouseEventHandler<HTMLElement>;
   onHeroPointerLeave: React.PointerEventHandler<HTMLElement> & React.MouseEventHandler<HTMLElement>;
 }
 
-export default function HomePage({ onHeroPointerMove, onHeroPointerLeave }: HomePageProps) {
+export default function HomePage({ featured, onHeroPointerMove, onHeroPointerLeave }: HomePageProps) {
   const journalRef = useRef<HTMLElement | null>(null);
   const [journalRevealed, setJournalRevealed] = useState(() =>
     window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window),
@@ -79,7 +80,7 @@ export default function HomePage({ onHeroPointerMove, onHeroPointerLeave }: Home
               <h2 id="journal-title" tabIndex={-1} data-i18n-html="journalTitle">Notícias<br /><em>da LaIA.</em></h2>
               <a className="text-link" href="#/blog" data-i18n="journalCta">Acessar o Blog</a>
             </div>
-            <a className="featured-story" href="#/blog/laia-no-portal-ufs" aria-label="Ler: A LaIA no Portal UFS — inteligência artificial, formação e impacto social" data-i18n-aria="featuredStoryAria">
+            {featured ?? (<a className="featured-story" href="#/blog/laia-no-portal-ufs" aria-label="Ler: A LaIA no Portal UFS — inteligência artificial, formação e impacto social" data-i18n-aria="featuredStoryAria">
               <div className="journal-photo"><img draggable={false} src="/assets/laia-portal-ufs.webp" width="1500" height="1000" alt="Artur Lima no Departamento de Computação da UFS" data-i18n-alt="articleThumbAlt" loading="lazy" /><span className="photo-credit" data-i18n="photoCredit">Foto: Carol Matos / Ascom UFS</span></div>
               <div className="journal-story-copy">
                 <div className="story-meta"><span className="tag" data-i18n="pressTag">Na imprensa</span><time dateTime="2025-09-09" data-i18n="shortDate">09 set. 2025</time></div>
@@ -87,7 +88,7 @@ export default function HomePage({ onHeroPointerMove, onHeroPointerLeave }: Home
                 <p data-i18n="storySummary">Conheça a iniciativa de estudantes e professores do DCOMP que deu origem à Liga.</p>
                 <span className="story-footer"><span data-i18n="readStory">Ler notícia</span></span>
               </div>
-            </a>
+            </a>)}
           </div>
         </section>
 
