@@ -1,6 +1,17 @@
 {
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "laia-portal.vercel.app"
+        }
+      ],
+      "destination": "https://laiaufs.com.br/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {
