@@ -46,3 +46,26 @@ coverage/
 *.sketch
 *.zip
 *.tar.gz
+
+# Configurações locais, dados e chaves
+.env.*
+!.env.example
+.vercel/
+next-local/
+*.pem
+*.p12
+*.pfx
+*.key
+*.db
+*.sqlite*
+*.sql
+*.csv
+*.xlsx
+*.ods
+*.bak
+*.dump
+*.bundle
+credentials*.json
+service-account*.json
+backups/
+exports/

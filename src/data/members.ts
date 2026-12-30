@@ -15,3 +15,14 @@ export const members = [
 
 export type Member = (typeof members)[number];
 export type MemberGroup = Member['group'];
+
+export const profiles: Partial<Record<Member['name'], string>> = {
+  'Péricles Leite': 'p%C3%A9ricles-leite-cs',
+  'Nayara Oliveira': 'nayasantos',
+  'Helen Bispo': 'helen-bispo-605a23221',
+  'Bruno Carvalho': 'brunocarvalhosr',
+  'Filipe Ciríaco': 'vilefilipe1',
+  'João Vitor Viana': 'jo%C3%A3o-vitor-felix-b18317272',
+  'Arthur Barreto': 'arthur-vinicius-6aa097373',
+  'Luan Amaro': 'luan-amaro-s-arag%C3%A3o-45473937a',
+};

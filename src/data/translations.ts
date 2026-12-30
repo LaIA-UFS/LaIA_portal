@@ -2,6 +2,13 @@ export type Language = 'pt' | 'en';
 
 export const translations = {
   en: {
+    groupAdministration: 'Administration',
+    groupDirectors: 'Directors',
+    navResearch: 'Research',
+    navProjects: 'Projects',
+    navEvents: 'Events',
+    footerCourses: 'Courses and Materials',
+    historyLink: 'Our story on the UFS Portal',
     description: 'LaIA — Academic League of Artificial Intelligence at the Federal University of Sergipe. Learn about its activities, board, and publications.',
     skipLink: 'Skip to content',
     brandHome: 'LaIA — home',

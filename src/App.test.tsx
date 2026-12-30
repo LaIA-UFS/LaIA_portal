@@ -1,3 +1,4 @@
+import { publicStory } from './useNews';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -243,4 +244,52 @@ it('recebe publicações, mantém o arquivo e atualiza a matéria aberta',async(
   await act(async()=>{window.dispatchEvent(new Event('focus'));});
   expect(document.querySelector('#article-title')?.textContent).toBe('Notícia indisponível');
   expect(document.querySelector('[data-news-count]')?.textContent).toBe('01 / 01');
+});
+
+it('mantém os cartões na página e distingue perfis de buscas no LinkedIn', async () => {
+  await renderSite();
+  const cards = document.querySelectorAll('.person');
+  expect(cards.length).toBe(10);
+  cards.forEach(card => {
+    const links = card.querySelectorAll('a');
+    expect(links).toHaveLength(1);
+    expect(links[0].target).toBe('_blank');
+    const url = new URL(links[0].href);
+    expect(url.hostname).toBe('www.linkedin.com');
+    expect(links[0].textContent?.trim()).toBe('');
+    expect(links[0].querySelector('svg')).not.toBeNull();
+    expect(links[0].getAttribute('aria-label')).toContain(card.querySelector('h3')!.textContent);
+    expect(links[0].rel).toContain('noreferrer');
+    if (url.pathname.startsWith('/search/')) expect(links[0].getAttribute('aria-label')).toContain('Buscar');
+    else expect(url.pathname).toMatch(/^\/in\//);
+  });
+  expect(document.querySelector<HTMLAnchorElement>('.hero-link[target]')?.hostname).toBe('www.ufs.br');
+});
+
+it.each(['pesquisas','projetos','eventos','cursos'])('abre %s e preserva a página inicial', async section => {
+  await renderSite();
+  expect(document.querySelector('a[href="#/'+section+'"]')).toBeTruthy();
+  await act(async () => {
+    window.history.replaceState({}, '', '#/'+section);
+    window.dispatchEvent(new Event('hashchange'));
+  });
+  expect(document.querySelector<HTMLElement>('#activities-view')?.hidden).toBe(false);
+  expect(document.querySelector<HTMLElement>('#home-view')?.hidden).toBe(true);
+  await act(async () => {
+    window.history.replaceState({}, '', '#inicio');
+    window.dispatchEvent(new Event('hashchange'));
+  });
+  expect(document.querySelector<HTMLElement>('#home-view')?.hidden).toBe(false);
+});
+
+it('limita o modelo de notícias aos campos públicos e descarta links com credenciais', () => {
+  const data = { id:'12345678-1234-4123-8123-123456789abc', revision:'v1', date:'2026-12-27',
+    title:'Exemplo', summary:'Resumo', credit:'Equipe', alt:'Foto', byline:'LaIA',
+    category:'Eventos', source:'Liga', sourceUrl:'https://user@example.org/', internalNote:'private' };
+  const story = publicStory(data);
+  expect(story).not.toHaveProperty('internalNote');
+  expect(story?.sourceUrl).toBe('');
+  expect(publicStory({...data, sourceUrl:'javascript:void(0)'})?.sourceUrl).toBe('');
+  expect(publicStory({...data, revision:'a&body=x'})).toBeNull();
+  expect(publicStory({...data, category:null})).toBeNull();
 });

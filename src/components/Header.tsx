@@ -13,6 +13,9 @@ export default function Header() {
           <div className="navigation-links">
             <a href="#sobre" data-nav="sobre" data-i18n="navAbout">A LaIA</a>
             <a href="#atuacao" data-nav="atuacao" data-i18n="navActivity">Atuação</a>
+            <a href="#/pesquisas" data-nav="pesquisas" data-i18n="navResearch">Pesquisas</a>
+            <a href="#/projetos" data-nav="projetos" data-i18n="navProjects">Projetos</a>
+            <a href="#/eventos" data-nav="eventos" data-i18n="navEvents">Eventos</a>
             <a href="#/blog" data-nav="blog" data-i18n="navBlog">Blog</a>
             <a href="#equipe" data-nav="equipe" data-i18n="navTeam">Equipe</a>
             <a href="#contato" data-nav="contato" className="nav-contact" data-i18n="navContact">Fale com a Liga</a>

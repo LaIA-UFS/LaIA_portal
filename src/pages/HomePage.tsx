@@ -35,7 +35,10 @@ export default function HomePage({ featured, onHeroPointerMove, onHeroPointerLea
             <div className="hero-copy">
               <h1 id="hero-title" tabIndex={-1} data-i18n-html="heroTitle">Liga Acadêmica<br />de <em>Inteligência Artificial.</em></h1>
               <p className="hero-description" data-i18n="heroDescription">A LaIA reúne estudantes e professores da Universidade Federal de Sergipe para aprender, pesquisar e desenvolver aplicações de inteligência artificial em conjunto.</p>
-              <a className="text-link hero-link" href="#sobre" data-i18n="heroAction">Sobre a LaIA</a>
+              <div className="hero-links">
+                <a className="text-link hero-link" href="#sobre" data-i18n="heroAction">Sobre a LaIA</a>
+                <a className="text-link hero-link" target="_blank" rel="noopener noreferrer" href="https://www.ufs.br/conteudo/77740-ufs-lanca-liga-de-inteligencia-artificial-e-reforca-protagonismo-nacional-na-area"><span data-i18n="historyLink">Nossa história no Portal UFS</span> <span aria-hidden="true">↗</span></a>
+              </div>
             </div>
           </div>
         </section>

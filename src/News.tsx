@@ -34,7 +34,9 @@ export function Publication({item, en, loading}:{item?:StoryData; en:boolean; lo
     if (!item) return;
     let stopped = false;
     request('?body='+item.id+'&v='+item.revision).then(text=>{
-      if (!stopped) setBody(text);
+      if (stopped) return;
+      if (typeof text === 'string' && text.length <= 30000) setBody(text);
+      else setFailed(true);
     }).catch(()=>{if (!stopped) setFailed(true);});
     return ()=>{stopped=true;};
   },[item]);

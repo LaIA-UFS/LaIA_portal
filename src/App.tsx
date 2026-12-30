@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
+import ActivitiesPage from './pages/ActivitiesPage';
+import { activityTitle } from './data/activities';
 import Footer from './components/Footer';
 import Header from './components/Header';
 import SkipLink from './components/SkipLink';
-import { members, type MemberGroup } from './data/members';
+import { members, profiles, type MemberGroup } from './data/members';
 import { translate, type Language } from './data/translations';
 import { useNews } from './useNews';
 import { Story, Publication } from './News';
@@ -12,7 +14,7 @@ import BlogPage from './pages/BlogPage';
 import HomePage from './pages/HomePage';
 import NotFoundPage from './pages/NotFoundPage';
 
-type ViewId = 'home-view' | 'blog-view' | 'article-view' | 'not-found';
+type ViewId = 'activities-view' | 'home-view' | 'blog-view' | 'article-view' | 'not-found';
 type FilterId = 'todos' | MemberGroup;
 type Theme = 'light' | 'dark';
 type HeroPointerEvent = ReactMouseEvent<HTMLElement> | ReactPointerEvent<HTMLElement>;
@@ -29,7 +31,7 @@ interface NavigationRequest extends Route {
 }
 
 const homeSections = ['inicio', 'sobre', 'atuacao', 'noticias', 'equipe', 'contato'];
-const viewIds: ViewId[] = ['home-view', 'blog-view', 'article-view', 'not-found'];
+const viewIds: ViewId[] = ['activities-view', 'home-view', 'blog-view', 'article-view', 'not-found'];
 const aliases: Readonly<Record<string, string>> = {
   '': 'inicio',
   '/': 'inicio',
@@ -48,6 +50,9 @@ function resolveRoute(hash: string): Route {
   const section = aliases[raw] ?? raw;
 
   if (homeSections.includes(section)) return { view: 'home-view', section };
+  if (section.startsWith('/') && activityTitle(section.slice(1), 'pt')) {
+    return { view: 'activities-view', section: section.slice(1) };
+  }
   if (section === '/blog') return { view: 'blog-view', section: 'blog' };
   const match = /^\/blog\/([a-f0-9-]{36})$/.exec(section);
   if (match) return { view: 'article-view', section: 'blog', article: match[1] };
@@ -80,12 +85,14 @@ function readTheme(): Theme {
 function getPageTitle(view: ViewId, language: Language): string {
   const titles: Record<Language, Record<ViewId, string>> = {
     pt: {
+      'activities-view': 'LaIA/UFS',
       'home-view': 'LaIA — Inteligência Artificial na UFS',
       'blog-view': 'Blog da LaIA — UFS',
       'article-view': 'A LaIA no Portal UFS — Blog da LaIA',
       'not-found': 'Página não encontrada — LaIA/UFS',
     },
     en: {
+      'activities-view': 'LaIA/UFS',
       'home-view': 'LaIA — Artificial Intelligence at UFS',
       'blog-view': 'LaIA Blog — UFS',
       'article-view': 'LaIA on the UFS Portal — LaIA Blog',
@@ -117,6 +124,10 @@ function TeamMembers({ language, filter, container }: { language: Language; filt
   return createPortal(
     visibleMembers.map((member) => {
       const roles = language === 'en' ? member.roleEn : member.roles;
+      const profile = profiles[member.name];
+      const linkedin = profile ? 'https://www.linkedin.com/in/' + profile + '/' :
+        'https://www.linkedin.com/search/results/people/?keywords=' + encodeURIComponent(member.name + ' UFS');
+      const label = profile ? 'LinkedIn' : language === 'en' ? 'Search LinkedIn' : 'Buscar no LinkedIn';
       const portraitPrefix = translate('portraitPrefix', language) ?? 'Retrato de';
       return (
         <article className="person" key={member.name}>
@@ -131,8 +142,18 @@ function TeamMembers({ language, filter, container }: { language: Language; filt
             />
           </div>
           <div className="person-info">
+            <span className="person-area">{translate(member.group === 'administracao' ? 'groupAdministration' : 'groupDirectors', language)}</span>
             <h3>{member.name}</h3>
             <p>{roles.map((role) => <span key={role}>{role}</span>)}</p>
+            <a className="person-link" href={linkedin} target="_blank" rel="noopener noreferrer" aria-label={label + ' · ' + member.name} title={label + ' · ' + member.name}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <rect x="2" y="2" width="20" height="20" rx="4" fill="currentColor" stroke="none" />
+                <g fill="var(--profile-icon)" stroke="none">
+                  <circle cx="7.2" cy="7.1" r="1.5" />
+                  <path d="M5.9 10h2.6v8H5.9zM10.3 10h2.5v1.1c.6-.9 1.5-1.35 2.7-1.35 2.45 0 3.1 1.58 3.1 3.85V18H16v-4.1c0-1.2-.23-1.97-1.4-1.97-1.18 0-1.68.88-1.68 2.08V18H10.3z" />
+                </g>
+              </svg>
+            </a>
           </div>
         </article>
       );
@@ -159,7 +180,9 @@ export default function App() {
   const news = feed ?? [];
   const newsIndex = Math.min(selected, news.length);
   const currentStory = news.find(item => item.id === navigation.article);
-  const pageTitle = navigation.article ? (currentStory?.title ?? 'Blog da LaIA') + ' — LaIA' : getPageTitle(navigation.view, language);
+  const pageTitle = navigation.view === 'activities-view'
+    ? activityTitle(navigation.section, language) + ' - LaIA/UFS'
+    : navigation.article ? (currentStory?.title ?? 'Blog da LaIA') + ' — LaIA' : getPageTitle(navigation.view, language);
   const [menuOpen, setMenuOpen] = useState(false);
   const [teamGrid, setTeamGrid] = useState<HTMLElement | null>(null);
 
@@ -455,7 +478,7 @@ export default function App() {
       if (frame === null) frame = window.requestAnimationFrame(updateSection);
     };
     const onResize = () => {
-      if (window.innerWidth > 760) setMenuOpen(false);
+      if (window.innerWidth > 1050) setMenuOpen(false);
       updateSection();
     };
 
@@ -482,6 +505,7 @@ export default function App() {
         <HomePage featured={news[0] && <Story item={news[0]} home en={language === 'en'} />} onHeroPointerMove={updateHeroGlow} onHeroPointerLeave={clearHeroGlow} />
         <BlogPage>{news[newsIndex] && <Story item={news[newsIndex]} en={language === 'en'} />}</BlogPage>
         <ArticlePage>{navigation.article ? <Publication key={currentStory?.revision ?? navigation.article} item={currentStory} loading={!feed} en={language === 'en'} /> : null}</ArticlePage>
+        {navigation.view === 'activities-view' && <ActivitiesPage section={navigation.section} language={language} news={news} />}
         <NotFoundPage />
       </main>
       <Footer />
