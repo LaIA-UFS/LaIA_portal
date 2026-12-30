@@ -264,10 +264,6 @@ export default function App() {
     const descriptionMeta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
     if (description && descriptionMeta) descriptionMeta.content = description;
 
-    root.querySelectorAll<HTMLButtonElement>('[data-language]').forEach((button) => {
-      button.setAttribute('aria-pressed', String(button.dataset.language === language));
-    });
-
     const menuButton = root.querySelector<HTMLButtonElement>('.menu-toggle');
     const menuText = menuButton?.querySelector('span');
     if (menuText) menuText.textContent = translate(menuOpen ? 'menuClose' : 'menuLabel', language) ?? 'Menu';
@@ -500,7 +496,7 @@ export default function App() {
   return (
     <>
       <SkipLink />
-      <Header />
+      <Header language={language} />
       <main id="conteudo" tabIndex={-1}>
         <HomePage featured={news[0] && <Story item={news[0]} home en={language === 'en'} />} onHeroPointerMove={updateHeroGlow} onHeroPointerLeave={clearHeroGlow} />
         <BlogPage>{news[newsIndex] && <Story item={news[newsIndex]} en={language === 'en'} />}</BlogPage>

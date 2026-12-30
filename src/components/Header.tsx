@@ -1,4 +1,7 @@
-export default function Header() {
+import type { Language } from '../data/translations';
+
+export default function Header({ language }: { language: Language }) {
+  const nextLanguage = language === 'pt' ? 'en' : 'pt';
   return (
 <header className="header" id="header">
       <div className="container header-row">
@@ -33,8 +36,10 @@ export default function Header() {
               </a>
             </div>
             <div className="language-switch" role="group" aria-label="Idioma" data-i18n-aria="languageLabel">
-              <button type="button" data-language="pt" aria-pressed="true" aria-label="Português">PT</button>
-              <button type="button" data-language="en" aria-pressed="false" aria-label="English">EN</button>
+              <button type="button" data-language={nextLanguage}
+                aria-label={language === 'pt' ? 'Mudar para inglês' : 'Switch to Portuguese'}>
+                {nextLanguage.toUpperCase()}
+              </button>
             </div>
             <button className="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Ativar modo escuro">
               <svg className="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></svg>

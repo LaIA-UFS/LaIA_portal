@@ -75,7 +75,6 @@ h1:focus, h2:focus, main:focus { outline: none; }
 .header-social svg { width: 21px; height: 21px; stroke-width: 1.8; }
 .language-switch { padding: 2px; display: flex; align-items: center; gap: 1px; border: 1px solid #3b465b; background: #101827; }
 .language-switch button { min-width: 29px; min-height: 25px; padding: 4px 6px; background: transparent; color: #a6b0c2; font-size: 9px; font-weight: 500; letter-spacing: .04em; transition: color .18s ease, background .18s ease; }
-.language-switch button[aria-pressed='true'] { background: #315d92; color: #fff; }
 .language-switch button:hover { color: #fff; }
 .theme-toggle { width: 34px; height: 34px; padding: 7px; display: grid; place-items: center; border: 1px solid #3b465b; background: #101827; color: #c3d2e8; transition: color .18s ease, background .18s ease, border-color .18s ease; }
 .theme-toggle:hover { border-color: #7eaddf; background: #17263b; color: #fff; }
@@ -485,8 +484,7 @@ section { scroll-margin-top: 78px; }
 .hero-link { border-bottom: 0; }
 .header-controls { gap: 12px; }
 .language-switch { padding: 0; border: 0; background: transparent; }
-.language-switch button { min-width: 26px; min-height: 28px; padding-inline: 3px; }
-.language-switch button[aria-pressed='true'] { background: transparent; color: #fff; font-weight: 700; }
+.language-switch button { min-width: 34px; min-height: 36px; padding-inline: 3px; color: #f4f5ff; font: 700 12px var(--heading); }
 .theme-toggle { width: 34px; height: 34px; border: 0; border-radius: 50%; background: transparent; }
 .theme-toggle:hover { border: 0; background: rgba(255,255,255,.12); }
 .hero { background: linear-gradient(115deg, #090d19 0%, #0b1428 54%, #08101d 100%); transition: background .24s ease; }
@@ -714,7 +712,6 @@ html[data-theme='dark'] .about-note p { color: var(--note-text-color); }
 html[data-theme='dark'] .note-symbol { color: var(--note-mark-color); }
 
 /* Make the transitions between the site’s existing sections easier to see. */
-#home-view > section + section { border-top: 1px solid var(--section-divider); }
 #root > main + .footer { border-top: 1px solid var(--section-divider); }
 
 /* Apply a small radius consistently to bordered cards and controls. */
@@ -738,32 +735,24 @@ html[data-theme='dark'] .person-photo { background: linear-gradient(135deg, #986
   .note-symbol { right: 9px; bottom: -45px; font-size: 105px; }
 }
 
-/* Keep the contact columns aligned and let a soft 2D thread cross each seam. */
+/* Keep the contact columns aligned. */
 .contact-aside { align-items: start; align-content: start; }
 .contact-block:nth-child(2) { margin-top: 0; }
 #home-view > section { position: relative; }
-#home-view > section:not(:first-of-type)::before {
-  position: absolute;
-  z-index: 2;
-  top: -320px;
-  left: 0;
-  width: 100%;
-  height: 640px;
-  display: none;
+#home-view > section + section::before {
   content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(38%, 360px);
+  height: 1px;
+  background: currentColor;
+  opacity: .14;
   pointer-events: none;
-  background: left center / clamp(100px, 9vw, 165px) 100% no-repeat url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 280 480%22 fill=%22none%22%3E%3Cpath d=%22M0 8 C26 28 210 15 245 112 C270 192 130 211 82 251 C35 286 72 339 138 391 C176 420 74 461 0 472%22 stroke=%22%23ff31b9%22 stroke-opacity=%22.74%22 stroke-width=%2264%22 stroke-linecap=%22round%22/%3E%3C/svg%3E");
-  filter: saturate(1.55) blur(32px) drop-shadow(0 0 28px rgba(255, 22, 196, .68)) drop-shadow(0 0 58px rgba(235, 34, 214, .38));
-  opacity: .58;
 }
 #home-view > section:not(:first-of-type) { isolation: isolate; }
 #home-view > section:not(:first-of-type) > .container { position: relative; z-index: 1; }
-#home-view > section:not(:first-of-type):nth-of-type(2)::before { display: block; }
-#home-view > section:not(:first-of-type):nth-of-type(4)::before {
-  display: block;
-  transform: scaleX(-1);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 280 480%22 fill=%22none%22%3E%3Cpath d=%22M0 5 C130 61 245 29 210 124 C185 187 90 196 50 276 C10 358 170 380 230 414 C260 436 54 467 0 475%22 stroke=%22%23ff31b9%22 stroke-opacity=%22.74%22 stroke-width=%2264%22 stroke-linecap=%22round%22/%3E%3C/svg%3E");
-}
 .hero::after {
   display: block;
   background: radial-gradient(circle 460px at var(--cursor-x) var(--cursor-y), rgba(238, 104, 199, .18) 0%, rgba(193, 91, 217, .095) 32%, rgba(91, 121, 209, .035) 58%, transparent 82%);
@@ -771,9 +760,7 @@ html[data-theme='dark'] .person-photo { background: linear-gradient(135deg, #986
 html[data-theme='light'] .hero::after {
   background: radial-gradient(circle 460px at var(--cursor-x) var(--cursor-y), rgba(245, 140, 198, .2) 0%, rgba(180, 123, 220, .1) 32%, rgba(86, 144, 218, .04) 58%, transparent 82%);
 }
-@media (max-width: 760px) {
-  #home-view > section:not(:first-of-type)::before { top: -260px; height: 520px; background-size: 112px 100%; filter: saturate(1.55) blur(26px) drop-shadow(0 0 24px rgba(255, 22, 196, .62)) drop-shadow(0 0 48px rgba(235, 34, 214, .32)); }
-}
+
 
 /* React's mount elements do not add boxes to the existing page composition. */
 #root { display: contents; }
@@ -1035,8 +1022,7 @@ html[data-theme='light'] .journal-section { --journal-mark-color: rgba(74, 88, 1
 
 /* A single canvas below the original hero, shared across sections. */
 #home-view {
-  background:radial-gradient(ellipse 56% 19% at 96% 31%,var(--wash-purple),transparent),
-    radial-gradient(ellipse 60% 24% at 0 65%,var(--wash-blue),transparent),
+  background:radial-gradient(ellipse 60% 24% at 0 65%,var(--wash-blue),transparent),
     linear-gradient(140deg,#090d19,#0b1220 48%,#0c0e1a);
   --accent:#c0b5ff;
 }

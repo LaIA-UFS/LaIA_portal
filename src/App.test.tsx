@@ -85,7 +85,10 @@ describe('site interactions', () => {
   it('switches language and persists the selection', async () => {
     await renderSite();
 
+    const language = () => Array.from(document.querySelectorAll('[data-language]'), el => el.textContent?.trim());
+    expect(language()).toEqual(['EN']);
     await act(async () => click('[data-language="en"]'));
+    expect(language()).toEqual(['PT']);
 
     expect(document.documentElement.lang).toBe('en');
     expect(document.querySelector('#hero-title')?.innerHTML).toContain('Academic League');
@@ -96,6 +99,10 @@ describe('site interactions', () => {
     await renderSite();
     expect(document.documentElement.lang).toBe('en');
     expect(document.querySelector('#hero-title')?.innerHTML).toContain('Academic League');
+    expect(language()).toEqual(['PT']);
+    await act(async () => click('[data-language="pt"]'));
+    expect(language()).toEqual(['EN']);
+    expect(document.documentElement.lang).toBe('pt-BR');
   });
 
   it('toggles the site theme and saves a user-selected preference', async () => {
