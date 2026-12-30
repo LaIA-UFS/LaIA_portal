@@ -10,7 +10,7 @@ export default function ActivitiesPage({section, language, news}: {section:strin
   const related = news.filter(item=>page.match.test(item.category.trim()) || (events && item.id==='04059cba-0a9e-4d15-bb10-9fbeec3a3102'));
   return <section className="page-view" id="activities-view" hidden aria-labelledby="activities-title">
     <div className="container">
-      <a href="#inicio" className="back-link">{en?'Back to home':'Voltar ao início'}</a>
+      <a href="/#inicio" className="back-link">{en?'Back to home':'Voltar ao início'}</a>
       <div className="blog-heading">
         <h1 id="activities-title" tabIndex={-1}>{activityTitle(section, language)}</h1>
         <p>{page.intro[en?1:0]}</p>

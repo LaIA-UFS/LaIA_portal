@@ -3,12 +3,12 @@ export const pages = {
   pesquisas: {
     title: ['Pesquisas', 'Research'], match: /^(pesquisa|artigo científico|research)/i,
     intro: ['Estudantes e professores da UFS investigam aplicações da inteligência artificial em conjunto.', 'UFS students and faculty explore applications of artificial intelligence together.'],
-    links: [['#contato','Propor uma colaboração científica','Propose a research collaboration']],
+    links: [['/#contato','Propor uma colaboração científica','Propose a research collaboration']],
   },
   projetos: {
     title: ['Projetos','Projects'], match: /^(projeto|inovação|project)/i,
     intro: ['Projetos da Liga aproximam a formação acadêmica de problemas reais por meio de aplicações de IA.', 'League projects connect academic training to real-world problems through AI applications.'],
-    links: [['https://github.com/LaIA-UFS','Repositórios da LaIA no GitHub','LaIA repositories on GitHub'],['#contato','Propor um projeto','Propose a project']],
+    links: [['https://github.com/LaIA-UFS','Repositórios da LaIA no GitHub','LaIA repositories on GitHub'],['/#contato','Propor um projeto','Propose a project']],
   },
   eventos: {
     title: ['Eventos','Events'], match: /^(evento|oficina|workshop|palestra|event)/i,

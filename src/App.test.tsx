@@ -275,7 +275,7 @@ it('mantém os cartões na página e distingue perfis de buscas no LinkedIn', as
 
 it.each(['pesquisas','projetos','eventos','cursos'])('abre %s e preserva a página inicial', async section => {
   await renderSite();
-  expect(document.querySelector('a[href="#/'+section+'"]')).toBeTruthy();
+  expect(document.querySelector('a[href="/'+section+'"]')).toBeTruthy();
   await act(async () => {
     window.history.replaceState({}, '', '#/'+section);
     window.dispatchEvent(new Event('hashchange'));
@@ -299,4 +299,19 @@ it('limita o modelo de notícias aos campos públicos e descarta links com crede
   expect(publicStory({...data, sourceUrl:'javascript:void(0)'})?.sourceUrl).toBe('');
   expect(publicStory({...data, revision:'a&body=x'})).toBeNull();
   expect(publicStory({...data, category:null})).toBeNull();
+});
+
+it.each([
+  ['/blog', 'blog-view'],
+  ['/blog/laia-no-portal-ufs', 'article-view'],
+  ['/pesquisas', 'activities-view'],
+  ['/projetos', 'activities-view'],
+  ['/eventos', 'activities-view'],
+  ['/cursos', 'activities-view'],
+])('opens the public URL %s without a fragment', async (path, id) => {
+  window.history.replaceState({}, '', path);
+  await renderSite();
+  expect(document.getElementById(id)?.hidden).toBe(false);
+  expect(document.getElementById('home-view')?.hidden).toBe(true);
+  expect(document.querySelector('#header .brand')?.getAttribute('href')).toBe('/#inicio');
 });

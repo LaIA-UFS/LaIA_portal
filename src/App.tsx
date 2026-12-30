@@ -60,6 +60,12 @@ function resolveRoute(hash: string): Route {
   return { view: 'not-found', section: '' };
 }
 
+function currentRoute(): Route {
+  const { hash, pathname } = window.location;
+  // Continue to support bookmarks from the previous hash-only router.
+  return resolveRoute(hash && hash !== '#conteudo' ? hash : pathname.replace(/\/$/, ''));
+}
+
 function readLanguage(): Language {
   try {
     return localStorage.getItem('laia-language') === 'en' ? 'en' : 'pt';
@@ -86,7 +92,7 @@ function getPageTitle(view: ViewId, language: Language): string {
   const titles: Record<Language, Record<ViewId, string>> = {
     pt: {
       'activities-view': 'LaIA/UFS',
-      'home-view': 'LaIA — Inteligência Artificial na UFS',
+      'home-view': 'LaIA UFS — Liga Acadêmica de Inteligência Artificial',
       'blog-view': 'Blog da LaIA — UFS',
       'article-view': 'A LaIA no Portal UFS — Blog da LaIA',
       'not-found': 'Página não encontrada — LaIA/UFS',
@@ -166,9 +172,9 @@ export default function App() {
   const originalContent = useRef(new WeakMap<Element, string>());
   const originalAttributes = useRef(new WeakMap<Element, Map<string, string | null>>());
   const themeChangedByUser = useRef(false);
-  const routeRef = useRef<Route>(resolveRoute(window.location.hash));
+  const routeRef = useRef<Route>(currentRoute());
   const [navigation, setNavigation] = useState<NavigationRequest>(() => ({
-    ...resolveRoute(window.location.hash),
+    ...currentRoute(),
     revision: 0,
     focus: false,
   }));
@@ -207,7 +213,7 @@ export default function App() {
   const navigateToCurrentHash = useCallback((focus = true) => {
     setMenuOpen(false);
     setNavigation((current) => ({
-      ...resolveRoute(window.location.hash),
+      ...currentRoute(),
       revision: current.revision + 1,
       focus,
     }));
@@ -412,10 +418,10 @@ export default function App() {
         return;
       }
 
-      const hashLink = target.closest<HTMLAnchorElement>('a[href^="#"]');
+      const hashLink = target.closest<HTMLAnchorElement>('a[href^="#"], a[href^="/#"]');
       if (hashLink) {
         setMenuOpen(false);
-        if (hashLink.hash === window.location.hash) {
+        if (hashLink.pathname === window.location.pathname && hashLink.hash === window.location.hash) {
           event.preventDefault();
           navigateToCurrentHash(true);
         }

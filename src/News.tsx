@@ -42,7 +42,7 @@ export function Publication({item, en, loading}:{item?:StoryData; en:boolean; lo
   },[item]);
   const wait = en?'Loading…':'Carregando…';
   return <div className="container" style={{overflowWrap:'anywhere'}}>
-    <a className="back-link" href="#/blog">{en?'Back to blog':'Voltar ao Blog'}</a>
+    <a className="back-link" href="/blog">{en?'Back to blog':'Voltar ao Blog'}</a>
     {!item ? <h1 id="article-title" tabIndex={-1}>{loading?wait:en?'Article unavailable':'Notícia indisponível'}</h1> : <>
       <header className="article-heading"><Meta item={item} en={en} long/>
         <h1 id="article-title" tabIndex={-1}>{item.title}</h1><p>{item.summary}</p>
@@ -57,7 +57,7 @@ export function Publication({item, en, loading}:{item?:StoryData; en:boolean; lo
           <span className="field-label">{en?'Read at source':'Leia na fonte'}</span>
           <a className="text-link" href={item.sourceUrl} target="_blank" rel="noopener noreferrer">{item.source}</a>
         </aside>}
-        <a className="back-link article-back" href="#/blog">{en?'All posts':'Todas as publicações'}</a>
+        <a className="back-link article-back" href="/blog">{en?'All posts':'Todas as publicações'}</a>
       </div>
     </>}
   </div>;

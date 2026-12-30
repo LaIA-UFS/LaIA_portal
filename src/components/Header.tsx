@@ -5,7 +5,7 @@ export default function Header({ language }: { language: Language }) {
   return (
 <header className="header" id="header">
       <div className="container header-row">
-        <a className="brand" href="#inicio" aria-label="LaIA — início" data-i18n-aria="brandHome">
+        <a className="brand" href="/#inicio" aria-label="LaIA — início" data-i18n-aria="brandHome">
           <img draggable={false} src="/assets/laia-oficial-branca.png" width="1791" height="977" alt="LaIA" />
         </a>
         <button className="menu-toggle" type="button" aria-controls="navigation" aria-expanded="false">
@@ -14,14 +14,14 @@ export default function Header({ language }: { language: Language }) {
         </button>
         <nav className="navigation" id="navigation" aria-label="Navegação principal" data-i18n-aria="mainNavigation">
           <div className="navigation-links">
-            <a href="#sobre" data-nav="sobre" data-i18n="navAbout">A LaIA</a>
-            <a href="#atuacao" data-nav="atuacao" data-i18n="navActivity">Atuação</a>
-            <a href="#/pesquisas" data-nav="pesquisas" data-i18n="navResearch">Pesquisas</a>
-            <a href="#/projetos" data-nav="projetos" data-i18n="navProjects">Projetos</a>
-            <a href="#/eventos" data-nav="eventos" data-i18n="navEvents">Eventos</a>
-            <a href="#/blog" data-nav="blog" data-i18n="navBlog">Blog</a>
-            <a href="#equipe" data-nav="equipe" data-i18n="navTeam">Equipe</a>
-            <a href="#contato" data-nav="contato" className="nav-contact" data-i18n="navContact">Fale com a Liga</a>
+            <a href="/#sobre" data-nav="sobre" data-i18n="navAbout">A LaIA</a>
+            <a href="/#atuacao" data-nav="atuacao" data-i18n="navActivity">Atuação</a>
+            <a href="/pesquisas" data-nav="pesquisas" data-i18n="navResearch">Pesquisas</a>
+            <a href="/projetos" data-nav="projetos" data-i18n="navProjects">Projetos</a>
+            <a href="/eventos" data-nav="eventos" data-i18n="navEvents">Eventos</a>
+            <a href="/blog" data-nav="blog" data-i18n="navBlog">Blog</a>
+            <a href="/#equipe" data-nav="equipe" data-i18n="navTeam">Equipe</a>
+            <a href="/#contato" data-nav="contato" className="nav-contact" data-i18n="navContact">Fale com a Liga</a>
           </div>
           <div className="header-controls">
             <div className="header-social" role="group" aria-label="Redes sociais da LaIA" data-i18n-aria="headerSocialLabel">
